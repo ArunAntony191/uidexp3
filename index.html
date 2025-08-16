@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyBuddy - Student Productivity App</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #10263bff;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+        }
+        
+        .app-description {
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--accent);
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .task-form {
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .task-item.high-priority {
+            border-left-color: var(--warning);
+        }
+        
+        .task-info h3 {
+            margin-bottom: 5px;
+        }
+        
+        .task-meta {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .task-actions button {
+            margin-left: 10px;
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        
+        .calendar-header {
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 4px;
+        }
+        
+        .calendar-day {
+            min-height: 100px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+        
+        .calendar-day.empty {
+            background-color: #f5f5f5;
+        }
+        
+        .event {
+            background-color: var(--accent);
+            color: white;
+            padding: 2px 5px;
+            margin-bottom: 2px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .calendar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>StudyBuddy</h1>
+            <p class="app-description">Your personal productivity assistant for managing tasks, schedules, and study time.</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="tasks">Tasks</button>
+            <button class="tab" data-tab="calendar">Calendar</button>
+            <button class="tab" data-tab="stats">Statistics</button>
+        </div>
+        
+        <div id="tasks" class="tab-content active">
+            <div class="task-form">
+                <h2>Add New Task</h2>
+                <form id="addTaskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Task Title</label>
+                        <input type="text" id="taskTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskSubject">Subject/Course</label>
+                        <input type="text" id="taskSubject">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDueDate">Due Date</label>
+                        <input type="date" id="taskDueDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="normal">Normal</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskNotes">Notes</label>
+                        <textarea id="taskNotes" rows="3"></textarea>
+                    </div>
+                    <button type="submit">Add Task</button>
+                </form>
+            </div>
+            
+            <h2>Your Tasks</h2>
+            <ul class="task-list" id="taskList">
+                <!-- Tasks will be added here dynamically -->
+            </ul>
+        </div>
+        
+        <div id="calendar" class="tab-content">
+            <h2>Study Calendar</h2>
+            <div class="calendar" id="calendarView">
+                <!-- Calendar will be generated dynamically -->
+            </div>
+        </div>
+        
+        <div id="stats" class="tab-content">
+            <h2>Your Productivity Stats</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Tasks Completed</h3>
+                    <div class="stat-value" id="completedTasks">0</div>
+                    <p>Great start! Keep going!</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Upcoming Deadlines</h3>
+                    <div class="stat-value" id="upcomingTasks">0</div>
+                    <p>Tasks due in the next 7 days</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Study Hours</h3>
+                    <div class="stat-value" id="studyHours">0</div>
+                    <p>Hours scheduled this week</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and content
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // If calendar tab is clicked, generate the calendar
+                    if (tabId === 'calendar') {
+                        generateCalendar();
+                    }
+                });
+            });
+            
+            // Task form submission
+            const taskForm = document.getElementById('addTaskForm');
+            const taskList = document.getElementById('taskList');
+            
+            // Sample tasks data (in a real app, this would come from a database)
+            let tasks = [
+                {
+                    id: 1,
+                    title: 'Math homework',
+                    subject: 'Mathematics',
+                    dueDate: '2023-06-15',
+                    priority: 'high',
+                    notes: 'Chapter 5 exercises',
+                    completed: false
+                },
+                {
+                    id: 2,
+                    title: 'History essay',
+                    subject: 'History',
+                    dueDate: '2023-06-18',
+                    priority: 'normal',
+                    notes: 'World War II causes',
+                    completed: false
+                }
+            ];
+            
+            // Load tasks when page loads
+            renderTasks();
+            
+            taskForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newTask = {
+                    id: Date.now(), // Simple unique ID
+                    title: document.getElementById('taskTitle').value,
+                    subject: document.getElementById('taskSubject').value,
+                    dueDate: document.getElementById('taskDueDate').value,
+                    priority: document.getElementById('taskPriority').value,
+                    notes: document.getElementById('taskNotes').value,
+                    completed: false
+                };
+                
+                tasks.push(newTask);
+                renderTasks();
+                updateStats();
+                taskForm.reset();
+            });
+            
+            function renderTasks() {
+                taskList.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    taskList.innerHTML = '<p>No tasks yet. Add your first task above!</p>';
+                    return;
+                }
+                
+                // Sort tasks by due date (soonest first) and priority
+                tasks.sort((a, b) => {
+                    if (a.priority === 'high' && b.priority !== 'high') return -1;
+                    if (b.priority === 'high' && a.priority !== 'high') return 1;
+                    if (!a.dueDate && b.dueDate) return 1;
+                    if (a.dueDate && !b.dueDate) return -1;
+                    if (a.dueDate && b.dueDate) {
+                        return new Date(a.dueDate) - new Date(b.dueDate);
+                    }
+                    return 0;
+                });
+                
+                tasks.forEach(task => {
+                    const taskItem = document.createElement('li');
+                    taskItem.className = `task-item ${task.priority === 'high' ? 'high-priority' : ''}`;
+                    
+                    const dueDateFormatted = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'No due date';
+                    
+                    taskItem.innerHTML = `
+                        <div class="task-info">
+                            <h3>${task.title}</h3>
+                            <div class="task-meta">
+                                <span>${task.subject || 'No subject'}</span> • 
+                                <span>Due: ${dueDateFormatted}</span>
+                            </div>
+                            ${task.notes ? `<p>${task.notes}</p>` : ''}
+                        </div>
+                        <div class="task-actions">
+                            <button class="complete-btn" data-id="${task.id}">${task.completed ? 'Undo' : 'Complete'}</button>
+                            <button class="delete-btn" data-id="${task.id}">Delete</button>
+                        </div>
+                    `;
+                    
+                    taskList.appendChild(taskItem);
+                });
+                
+                // Add event listeners to action buttons
+                document.querySelectorAll('.complete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const taskId = parseInt(this.getAttribute('data-id'));
+                        const task = tasks.find(t => t.id === taskId);
+                        task.completed = !task.completed;
+                        renderTasks();
+                        updateStats();
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const taskId = parseInt(this.getAttribute('data-id'));
+                        tasks = tasks.filter(t => t.id !== taskId);
+                        renderTasks();
+                        updateStats();
+                    });
+                });
+            }
+            
+            function generateCalendar() {
+                const calendarView = document.getElementById('calendarView');
+                calendarView.innerHTML = '';
+                
+                // Add calendar headers
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                days.forEach(day => {
+                    const header = document.createElement('div');
+                    header.className = 'calendar-header';
+                    header.textContent = day.substring(0, 3);
+                    calendarView.appendChild(header);
+                });
+                
+                // Generate calendar days (simple example for current month)
+                const date = new Date();
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                
+                // Add empty cells for days before the first of the month
+                for (let i = 0; i < firstDay; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'calendar-day empty';
+                    calendarView.appendChild(emptyDay);
+                }
+                
+                // Add days of the month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'calendar-day';
+                    
+                    const dayHeader = document.createElement('div');
+                    dayHeader.style.fontWeight = 'bold';
+                    dayHeader.textContent = day;
+                    dayElement.appendChild(dayHeader);
+                    
+                    // Add sample events (in a real app, these would come from user data)
+                    if (day === 15) {
+                        const event = document.createElement('div');
+                        event.className = 'event';
+                        event.textContent = 'Math HW Due';
+                        dayElement.appendChild(event);
+                    }
+                    
+                    if (day === 18) {
+                        const event = document.createElement('div');
+                        event.className = 'event';
+                        event.textContent = 'History Essay';
+                        dayElement.appendChild(event);
+                    }
+                    
+                    calendarView.appendChild(dayElement);
+                }
+            }
+            
+            function updateStats() {
+                const completedCount = tasks.filter(t => t.completed).length;
+                document.getElementById('completedTasks').textContent = completedCount;
+                
+                const now = new Date();
+                const nextWeek = new Date(now);
+                nextWeek.setDate(now.getDate() + 7);
+                
+                const upcomingCount = tasks.filter(t => {
+                    if (t.completed || !t.dueDate) return false;
+                    const dueDate = new Date(t.dueDate);
+                    return dueDate >= now && dueDate <= nextWeek;
+                }).length;
+                
+                document.getElementById('upcomingTasks').textContent = upcomingCount;
+                
+                // Simple study hours calculation (would be more complex in real app)
+                const studyHours = Math.floor(tasks.length * 0.5); // Estimate
+                document.getElementById('studyHours').textContent = studyHours;
+            }
+            
+            // Initialize stats
+            updateStats();
+        });
+    </script>
+</body>
+</html>
